@@ -13,7 +13,8 @@ const SB_KEY = 'sb_publishable_yQpwwWRuWPJlaeJM4mN7eA_PutmE0F3'; // public key: 
 const EDU = ['No formal schooling','10th / secondary school','Intermediate / 12th',"Bachelor's degree",'Post graduation'];
 const lvl = v => Math.max(0, EDU.indexOf(v.fedu));   // 0 none .. 4 post graduation
 const OCC = ['Employed (job)','Self-employed / business','Agriculture / farming','Student','Retired','Homemaker','Not working at present'];
-const PREV = v => v.fprev==='Yes';
+const PWT = ['Employment (job)','Self-employment / business','Agriculture / farming'];
+const PW = i => v => v.fprev==='Yes' && v.fpwt===PWT[i];
 const MARRIED = v => ['Married','Widowed','Divorced','Separated'].includes(v.f6);
 const S = [
  {t:'Personal information', f:[
@@ -86,7 +87,7 @@ const S = [
   [62,'College name','t',{r:1,if:v=>lvl(v)>=2}],[63,'Address of college','ta',{r:1,if:v=>lvl(v)>=2}],[64,'Full course name','t',{r:1,hint:'e.g. MPC, BiPC, CEC',if:v=>lvl(v)>=2}],[65,'Year of attending','t',{r:1,hint:'start - end',if:v=>lvl(v)>=2}],
   ['g','10th / secondary school',null,{if:v=>lvl(v)>=1}],
   [66,'School name','t',{r:1,if:v=>lvl(v)>=1}],[67,'School address','ta',{r:1,if:v=>lvl(v)>=1}],[68,'Year of attending','t',{r:1,hint:'start - end',if:v=>lvl(v)>=1}]]},
- {t:'Present work', hint:'Choose the ONE option that describes you today. We will ask only the details that apply to you.', f:[
+ {t:'Present work', f:[
   ['occ','What is your present occupation?','r',{r:1,o:OCC}]]},
  {t:'Present employment', if:v=>has(v,OCC[0]), f:[
   [69,"Present employer's name",'t',{r:1}],[70,"Employer's address",'ta',{r:1}],[71,"Employer's contact number",'tel',{r:1}],
@@ -115,11 +116,21 @@ const S = [
  {t:'Present situation', if:v=>has(v,OCC[6]), f:[
   ['nw1','Please explain your present situation','ta',{r:1,hint:'e.g. between jobs since 2025, preparing for exams'}],
   ['nw2','Who supports you financially?','t',{r:1}]]},
- {t:'Previous work', hint:'Tell us about your most recent job before your present situation.', if:v=>!!occOf(v)&&!has(v,OCC[4]), f:[
-  ['prev','Have you worked for any employer before?','yn',{r:1}],
-  ['g','Most recent previous job',null,{if:v=>v.fprev==='Yes'}],
-  [76,"Employer's name",'t',{r:1,if:PREV}],[77,"Employer's address",'ta',{r:1,if:PREV}],[78,"Employer's contact number",'tel',{if:PREV}],
-  [79,'Designation','t',{r:1,if:PREV}],[80,'Supervisor name','t',{if:PREV}],[81,'Employment start & end date','t',{r:1,hint:'e.g. 06/2015 - 03/2019',if:PREV}],[82,'Job responsibilities','ta',{if:PREV}]]},
+ {t:'Previous work', if:v=>!!occOf(v)&&!has(v,OCC[4]), f:[
+  ['prev','Have you worked previously?','yn',{r:1}],
+  ['pwt','What was your previous work?','r',{r:1,o:PWT,if:v=>v.fprev==='Yes'}],
+  ['g','Previous employment details',null,{if:PW(0)}],
+  [76,"Employer's name",'t',{r:1,if:PW(0)}],[77,"Employer's address",'ta',{r:1,if:PW(0)}],[78,"Employer's contact number",'tel',{if:PW(0)}],
+  [79,'Designation','t',{r:1,if:PW(0)}],[80,'Supervisor name','t',{if:PW(0)}],[81,'Employment start & end date','t',{r:1,hint:'e.g. 06/2015 - 03/2019',if:PW(0)}],[82,'Job responsibilities','ta',{if:PW(0)}],
+  ['g','Previous self-employment / business details',null,{if:PW(1)}],
+  ['pb1','Name of business','t',{r:1,if:PW(1)}],['pb2','Type of business','t',{r:1,if:PW(1)}],
+  ['pb3','Position in business','s',{r:1,o:['Proprietor','Partner','Director','Other'],if:PW(1)}],
+  ['pb4','Address of business','ta',{r:1,if:PW(1)}],['pb5','Business start & end date','t',{r:1,hint:'e.g. 06/2015 - 03/2019',if:PW(1)}],
+  ['pb6','Business responsibilities','ta',{if:PW(1)}],
+  ['g','Previous agriculture details',null,{if:PW(2)}],
+  ['pa1','Land ownership status','s',{r:1,o:['Own','Rent','Lease'],if:PW(2)}],['pa2','Total land area (acres)','t',{r:1,if:PW(2)}],
+  ['pa3','Agricultural land address','ta',{r:1,if:PW(2)}],['pa4','Types of crops cultivated','t',{r:1,if:PW(2)}],
+  ['pa5','Farming start & end year','t',{r:1,hint:'e.g. 2010 - 2020',if:PW(2)}]]},
  {t:'Additional information', f:[
   [96,'Languages known','t',{r:1,hint:'e.g. English, Telugu, Hindi'}],
   [97,'Countries visited in the last 5 years','ta',{hint:'write "None" if none'}]]},
