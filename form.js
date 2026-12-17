@@ -270,8 +270,7 @@ function doneScreen(blob,name,ref,saved){
   const canShare=navigator.canShare&&navigator.canShare({files:[file]});
   $('view').innerHTML=`<div class="done-box"><h2>Your form is ready</h2>
    <p>Reference <b>${esc(ref)}</b>.</p>
-   ${saved?`<p class="ok">✓ Your form has been sent to ${esc(AGENCY)} securely. Please also download the PDF and keep it for your records.</p>`
-          :`<p class="warn">We could not send your form online. Please download the PDF and send it to us on WhatsApp or email below.</p>`}
+   <p class="warn">Your form is not complete until you send the PDF to ${esc(AGENCY)}. Download it below and send it to us on WhatsApp or email.</p>
    ${canShare?`<button class="btn" id="share">Share PDF (WhatsApp / email)</button>`:''}
    <button class="btn ${canShare?'ghost':''}" id="dl">Download PDF</button>
    ${WHATSAPP?`<p style="margin-top:22px">Send the PDF to our WhatsApp:<br><b style="font-size:20px">+${esc(WHATSAPP.replace(/^(\d{2})(\d{5})(\d+)$/,'$1 $2 $3'))}</b></p>
