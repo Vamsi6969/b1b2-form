@@ -14,6 +14,7 @@ const EDU = ['No formal schooling','10th / secondary school','Intermediate / 12t
 const lvl = v => Math.max(0, EDU.indexOf(v.fedu));   // 0 none .. 4 post graduation
 const OCC = ['Employed (job)','Self-employed / business','Agriculture / farming','Student','Retired','Homemaker','Not working at present'];
 const PWT = ['Employment (job)','Self-employment / business','Agriculture / farming'];
+const RT = i => v => v.frtt===PWT[i];
 const PW = i => v => v.fprev==='Yes' && v.fpwt===PWT[i];
 const MARRIED = v => ['Married','Widowed','Divorced','Separated'].includes(v.f6);
 const S = [
@@ -107,12 +108,22 @@ const S = [
   ['st6','Expected completion date','d',{r:1}],
   ['st7','Who pays your education / living expenses?','t',{r:1,hint:'e.g. Father - Ravi Kumar'}]]},
  {t:'Retirement details', if:v=>has(v,OCC[4]), f:[
-  ['rt1','Last employer / organization name','t',{r:1}],
-  ['rt2','Last employer address','ta',{r:1}],
-  ['rt3','Last designation','t',{r:1}],
-  ['rt4','Date of retirement','d',{r:1}],
-  ['rt5','Monthly pension / income (INR)','t',{r:1,hint:'write 0 if none'}],
-  ['rt6','Other income sources','ta',{hint:'rent, interest, family support, etc.'}]]},
+  ['rtt','What did you retire from?','r',{r:1,o:PWT}],
+  ['g','Last employment details',null,{if:RT(0)}],
+  ['rt1','Last employer / organization name','t',{r:1,if:RT(0)}],
+  ['rt2','Last employer address','ta',{r:1,if:RT(0)}],
+  ['rt3','Last designation','t',{r:1,if:RT(0)}],
+  ['g','Last business details',null,{if:RT(1)}],
+  ['rb1','Name of business','t',{r:1,if:RT(1)}],['rb2','Type of business','t',{r:1,if:RT(1)}],
+  ['rb3','Position in business','s',{r:1,o:['Proprietor','Partner','Director','Other'],if:RT(1)}],
+  ['rb4','Address of business','ta',{r:1,if:RT(1)}],
+  ['g','Last farming details',null,{if:RT(2)}],
+  ['ra1','Land ownership status','s',{r:1,o:['Own','Rent','Lease','Sold / given to family'],if:RT(2)}],['ra2','Total land area (acres)','t',{r:1,if:RT(2)}],
+  ['ra3','Agricultural land address','ta',{r:1,if:RT(2)}],['ra4','Types of crops cultivated','t',{if:RT(2)}],
+  ['g','Retirement & income',null,{if:v=>!!v.frtt}],
+  ['rt4','Date of retirement','d',{r:1,if:v=>!!v.frtt}],
+  ['rt5','Monthly pension / income (INR)','t',{r:1,hint:'write 0 if none',if:v=>!!v.frtt}],
+  ['rt6','Other income sources','ta',{hint:'rent, interest, family support, etc.',if:v=>!!v.frtt}]]},
  {t:'Present situation', if:v=>has(v,OCC[6]), f:[
   ['nw1','Please explain your present situation','ta',{r:1,hint:'e.g. between jobs since 2025, preparing for exams'}],
   ['nw2','Who supports you financially?','t',{r:1}]]},
