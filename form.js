@@ -80,7 +80,7 @@ const S = [
   ['g','Intermediate / higher secondary'],
   [62,'College name','t',{}],[63,'Address of college','ta',{}],[64,'Full course name','t',{}],[65,'Year of attending','t',{hint:'start - end'}],
   ['g','10th / secondary school'],
-  [66,'School name','t',{r:1}],[67,'School address','ta',{r:1}],[68,'Year of attending','t',{r:1,hint:'start - end'}]]},
+  [66,'School name','t',{}],[67,'School address','ta',{}],[68,'Year of attending','t',{hint:'start - end'}]]},
  {t:'Work & income', hint:'Tick everything that applies. Only those sections will be shown.', f:[
   ['occ','What describes your work?','m',{r:1,o:['Presently employed','Previously employed','Self-employed / business','Agriculture','Student','Retired','Homemaker','Not working at present']}]]},
  {t:'Present employment', if:v=>has(v,'Presently employed'), f:[
