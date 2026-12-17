@@ -244,6 +244,7 @@ function buildDoc(ref,when,hash){
 }
 
 async function saveOnline(ref,when,hash){
+  if(window.DS160_PREVIEW)return false; // design preview pages never save
   try{
     const d={...V};delete d.lastRef;
     const r=await fetch(SB_URL+'/rest/v1/ds160_submissions',{method:'POST',
