@@ -83,7 +83,7 @@ nav span{flex:1;font-size:13px;color:var(--mute)}
 /* ===== Settings: change these for your agency ===== */
 const AGENCY = 'VNG';            // printed on the PDF
 const WHATSAPP = '919676192977';             // your WhatsApp number with country code, e.g. '919876543210' (leave '' to hide the button)
-const EMAIL = '';                // your email, e.g. 'forms@example.com' (leave '' to hide)
+const EMAIL = 'info@visanexusglobal.com';                // your email, e.g. 'forms@example.com' (leave '' to hide)
 const KEY = 'b1b2-form-v1';      // storage key on the customer's device
 
 /* ===== Questions (same numbers as the Word form) =====
@@ -321,7 +321,9 @@ function doneScreen(blob,name,ref){
    ${WHATSAPP?`<p style="margin-top:22px">Send the PDF to our WhatsApp:<br><b style="font-size:20px">+${esc(WHATSAPP.replace(/^(\d{2})(\d{5})(\d+)$/,'$1 $2 $3'))}</b></p>
    <a class="btn ghost" style="display:inline-flex;align-items:center;text-decoration:none" href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent('Hi, I have filled the B1/B2 form. Reference '+ref+'. Sending the PDF now.')}" target="_blank" rel="noopener">Open WhatsApp chat</a>
    <p class="note">Download the PDF first, then attach it in the WhatsApp chat.</p>`:''}
-   ${EMAIL?`<p class="note">Or email it to <b>${esc(EMAIL)}</b>.</p>`:''}
+   ${EMAIL?`<p style="margin-top:22px">Or email the PDF to:<br><b style="font-size:18px;overflow-wrap:anywhere">${esc(EMAIL)}</b></p>
+   <a class="btn ghost" style="display:inline-flex;align-items:center;text-decoration:none" href="mailto:${esc(EMAIL)}?subject=${encodeURIComponent('B1/B2 form - '+ref)}&body=${encodeURIComponent('Hi, I have filled the B1/B2 form. Reference '+ref+'. The PDF is attached.')}">Open email</a>
+   <p class="note">Attach the downloaded PDF to the email.</p>`:''}
    <p class="note">Need to change something? Tap Back, correct it, and create a new PDF. Send us only the latest one.</p></div>`;
   $('next').textContent='Start new form';
   $('dl').onclick=()=>download(blob,name);
