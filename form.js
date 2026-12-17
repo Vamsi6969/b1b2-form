@@ -10,6 +10,8 @@ const SB_KEY = 'sb_publishable_yQpwwWRuWPJlaeJM4mN7eA_PutmE0F3'; // public key: 
 /* ===== Questions (same numbers as the Word form) =====
    t:text d:date ta:long text s:choice yn:Yes/No (+details) tel email num
    r:required  if:show only when  det:label for details box when Yes */
+const EDU = ['No formal schooling','10th / secondary school','Intermediate / 12th',"Bachelor's degree",'Post graduation'];
+const lvl = v => Math.max(0, EDU.indexOf(v.fedu));   // 0 none .. 4 post graduation
 const MARRIED = v => ['Married','Widowed','Divorced','Separated'].includes(v.f6);
 const S = [
  {t:'Personal information', f:[
@@ -72,15 +74,16 @@ const S = [
   [51,"Spouse's place of birth",'t',{r:1,if:MARRIED}],
   [52,'Date of marriage','d',{r:1,if:MARRIED}],
   [53,"Spouse's date and place of death",'t',{r:1,if:v=>v.f6==='Widowed'}]]},
- {t:'Education', hint:'Fill in what applies to you. Leave a level blank if you did not study it.', f:[
-  ['g','Post graduation'],
-  [54,'College / university name','t',{}],[55,'Address of college / university','ta',{}],[56,'Full course name','t',{}],[57,'Year of attending','t',{hint:'start - end, e.g. 2015 - 2017'}],
-  ['g',"Bachelor's degree"],
-  [58,'College / university name','t',{}],[59,'Address of college / university','ta',{}],[60,'Full course name','t',{}],[61,'Year of attending','t',{hint:'start - end'}],
-  ['g','Intermediate / higher secondary'],
-  [62,'College name','t',{}],[63,'Address of college','ta',{}],[64,'Full course name','t',{}],[65,'Year of attending','t',{hint:'start - end'}],
-  ['g','10th / secondary school'],
-  [66,'School name','t',{}],[67,'School address','ta',{}],[68,'Year of attending','t',{hint:'start - end'}]]},
+ {t:'Education', hint:'Choose your highest education first. We will show only the levels you studied.', f:[
+  ['edu','What is your highest education?','s',{r:1,o:EDU}],
+  ['g','Post graduation',null,{if:v=>lvl(v)>=4}],
+  [54,'College / university name','t',{r:1,if:v=>lvl(v)>=4}],[55,'Address of college / university','ta',{r:1,if:v=>lvl(v)>=4}],[56,'Full course name','t',{r:1,if:v=>lvl(v)>=4}],[57,'Year of attending','t',{r:1,hint:'start - end, e.g. 2015 - 2017',if:v=>lvl(v)>=4}],
+  ['g',"Bachelor's degree",null,{if:v=>lvl(v)>=3}],
+  [58,'College / university name','t',{r:1,if:v=>lvl(v)>=3}],[59,'Address of college / university','ta',{r:1,if:v=>lvl(v)>=3}],[60,'Full course name','t',{r:1,if:v=>lvl(v)>=3}],[61,'Year of attending','t',{r:1,hint:'start - end',if:v=>lvl(v)>=3}],
+  ['g','Intermediate / 12th',null,{if:v=>lvl(v)>=2}],
+  [62,'College name','t',{r:1,if:v=>lvl(v)>=2}],[63,'Address of college','ta',{r:1,if:v=>lvl(v)>=2}],[64,'Full course name','t',{r:1,hint:'e.g. MPC, BiPC, CEC',if:v=>lvl(v)>=2}],[65,'Year of attending','t',{r:1,hint:'start - end',if:v=>lvl(v)>=2}],
+  ['g','10th / secondary school',null,{if:v=>lvl(v)>=1}],
+  [66,'School name','t',{r:1,if:v=>lvl(v)>=1}],[67,'School address','ta',{r:1,if:v=>lvl(v)>=1}],[68,'Year of attending','t',{r:1,hint:'start - end',if:v=>lvl(v)>=1}]]},
  {t:'Work & income', hint:'Tick everything that applies. Only those sections will be shown.', f:[
   ['occ','What describes your work?','m',{r:1,o:['Presently employed','Previously employed','Self-employed / business','Agriculture','Student','Retired','Homemaker','Not working at present']}]]},
  {t:'Present employment', if:v=>has(v,'Presently employed'), f:[
@@ -144,7 +147,7 @@ const $=id=>document.getElementById(id);
 
 /* ===== Rendering ===== */
 function field(f){
-  if(f[0]==='g')return `<div class="grp">${esc(f[1])}</div>`;
+  if(f[0]==='g')return (!f[3]?.if||f[3].if(V))?`<div class="grp">${esc(f[1])}</div>`:'';
   if(!shown(f))return '';
   const [n,l,t,o={}]=f, id='f'+n, v=V[id]??'', req=o.r?' <span class="req">*</span>':'';
   const num=typeof n==='number'?n+'. ':'';
@@ -230,7 +233,7 @@ const stamp=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `${p(d
 
 function buildDoc(ref,when,hash){
   const {jsPDF}=window.jspdf, doc=new jsPDF({unit:'pt',format:'a4'});
-  const rows=[];vis().filter(s=>!s.review).forEach(s=>{rows.push([{content:s.t,colSpan:2,styles:{fillColor:[17,17,17],textColor:255,fontStyle:'bold'}}]);s.f.filter(shown).forEach(f=>rows.push([`${typeof f[0]==='number'?f[0]+'. ':''}${f[1]}`,fmt(f)||'-']))});
+  const rows=[];vis().filter(s=>!s.review).forEach(s=>{rows.push([{content:s.t,colSpan:2,styles:{fillColor:[17,17,17],textColor:255,fontStyle:'bold'}}]);s.f.forEach(f=>{if(f[0]==='g'){if(!f[3]?.if||f[3].if(V))rows.push([{content:f[1],colSpan:2,styles:{fillColor:[232,241,251],textColor:[32,96,160],fontStyle:'bold'}}]);return}if(shown(f))rows.push([`${typeof f[0]==='number'?f[0]+'. ':''}${f[1]}`,fmt(f)||'-'])})});
   doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('DS-160 Application Form (B1/B2)',40,50);
   doc.setFont('helvetica','normal');doc.setFontSize(10);doc.setTextColor(90);
   doc.text(`Submitted to: ${AGENCY}    Reference: ${ref}    Created: ${when}`,40,68);
