@@ -161,7 +161,7 @@ const S = [
   ['g','10th / secondary school'],
   [66,'School name','t',{r:1}],[67,'School address','ta',{r:1}],[68,'Year of attending','t',{r:1,hint:'start - end'}]]},
  {t:'Work & income', hint:'Tick everything that applies. Only those sections will be shown.', f:[
-  ['occ','What describes your work?','m',{r:1,o:['Presently employed','Previously employed','Self-employed / business','Agriculture','Student / not working / retired']}]]},
+  ['occ','What describes your work?','m',{r:1,o:['Presently employed','Previously employed','Self-employed / business','Agriculture','Student','Retired','Homemaker','Not working at present']}]]},
  {t:'Present employment', if:v=>has(v,'Presently employed'), f:[
   [69,"Present employer's name",'t',{r:1}],[70,"Employer's address",'ta',{r:1}],[71,"Employer's contact number",'tel',{r:1}],
   [72,'Employment start date','d',{r:1}],[73,'Designation','t',{r:1}],[74,'Job responsibilities','ta',{r:1}],[75,'Monthly income (INR)','t',{r:1}]]},
@@ -174,6 +174,24 @@ const S = [
  {t:'Agricultural business', if:v=>has(v,'Agriculture'), f:[
   [90,'Land ownership status','s',{r:1,o:['Own','Rent','Lease']}],[91,'Total land area (acres)','t',{r:1}],[92,'Agricultural land address','ta',{r:1}],
   [93,'Types of crops cultivated','t',{r:1}],[94,'Farming responsibilities','ta',{}],[95,'Monthly income (INR)','t',{r:1}]]},
+ {t:'Present studies', if:v=>has(v,'Student'), f:[
+  ['st1','School / college / university name','t',{r:1}],
+  ['st2','Address of school / college','ta',{r:1}],
+  ['st3','Phone number of school / college','tel',{}],
+  ['st4','Course / class name','t',{r:1,hint:'e.g. B.Tech CSE 3rd year, Class 10'}],
+  ['st5','Course start date','d',{r:1}],
+  ['st6','Expected completion date','d',{r:1}],
+  ['st7','Who pays your education / living expenses?','t',{r:1,hint:'e.g. Father - Ravi Kumar'}]]},
+ {t:'Retirement details', if:v=>has(v,'Retired'), f:[
+  ['rt1','Last employer / organization name','t',{r:1}],
+  ['rt2','Last employer address','ta',{r:1}],
+  ['rt3','Last designation','t',{r:1}],
+  ['rt4','Date of retirement','d',{r:1}],
+  ['rt5','Monthly pension / income (INR)','t',{r:1,hint:'write 0 if none'}],
+  ['rt6','Other income sources','ta',{hint:'rent, interest, family support, etc.'}]]},
+ {t:'Present situation', if:v=>has(v,'Not working at present'), f:[
+  ['nw1','Please explain your present situation','ta',{r:1,hint:'e.g. between jobs since 2025, preparing for exams'}],
+  ['nw2','Who supports you financially?','t',{r:1}]]},
  {t:'Additional information', f:[
   [96,'Languages known','t',{r:1,hint:'e.g. English, Telugu, Hindi'}],
   [97,'Countries visited in the last 5 years','ta',{hint:'write "None" if none'}]]},
