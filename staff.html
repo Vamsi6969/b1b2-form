@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Staff - submitted B1/B2 forms</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#111,#eee);--mute:light-dark(#5b5f66,#a3a7ad);--line:light-dark(#d3d5d9,#33363b);--acc:#ff4f00;--err:light-dark(#c8102e,#ff6b6b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif}
+header{background:#111;color:#fff;padding:18px 16px}
+.wrap{max-width:1000px;margin:0 auto}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(22px,4vw,32px);margin:0;flex:1}
+main{padding:20px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+input{width:100%;font:16px Geist,system-ui,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:46px}
+label{display:block;font-weight:500;margin:12px 0 6px}
+.btn{border:0;border-radius:10px;padding:10px 16px;font:500 15px Geist,sans-serif;cursor:pointer;min-height:44px;background:var(--acc);color:#fff}
+.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5}
+button:focus-visible,input:focus{outline:2px solid var(--acc);outline-offset:1px}
+.msg{color:var(--err);margin-top:10px;min-height:1.2em}
+.note{color:var(--mute);font-size:14px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.bar input{flex:1;min-width:200px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--mute);font-weight:500}
+td.act{white-space:nowrap;text-align:right}
+td.act .btn{margin-left:6px}
+@media(max-width:700px){thead{display:none}tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}td{border:0;padding:3px 0}td.act{text-align:left;padding-top:8px}td.act .btn{margin:0 6px 0 0}td[data-l]::before{content:attr(data-l) ": ";color:var(--mute)}}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Submitted B1/B2 forms</h1><span id="who" class="note" style="color:#c9cbcf"></span><button class="btn ghost sm hidden" id="out" style="color:#fff">Sign out</button></div></header>
+<main><div class="wrap">
+  <div class="card" id="login">
+    <p style="margin-top:0">Staff only. Sign in with your Client Portal staff or admin account.</p>
+    <form id="lf">
+      <label for="em">Email</label><input id="em" type="email" autocomplete="username" required>
+      <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required>
+      <p><button class="btn" id="lb">Sign in</button></p>
+      <div class="msg" id="lm"></div>
+    </form>
+  </div>
+  <div class="card hidden" id="list">
+    <div class="bar"><input id="q" placeholder="Search name, passport, mobile or reference"><button class="btn ghost sm" id="rf">Refresh</button></div>
+    <p class="note" id="cnt"></p>
+    <table><thead><tr><th>Received</th><th>Applicant</th><th>Passport</th><th>Mobile</th><th>Reference</th><th>Auto-deletes</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+    <div class="msg" id="err"></div>
+  </div>
+</div></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="form.js"></script>
+<script>
+{
+const SB_URL='https://huvdfmuvslcvadauvgzq.supabase.co', SB_KEY='sb_publishable_yQpwwWRuWPJlaeJM4mN7eA_PutmE0F3';
+const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{storageKey:'vng-ds160-staff'}});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dt=d=>new Date(d).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const dd=d=>new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+let all=[], admin=false;
+
+function show(signedIn){$('login').classList.toggle('hidden',signedIn);$('list').classList.toggle('hidden',!signedIn);$('out').classList.toggle('hidden',!signedIn)}
+
+async function start(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){show(false);return}
+  const {data:isStaff}=await sb.rpc('is_staff');
+  if(!isStaff){await sb.auth.signOut();show(false);$('lm').textContent='This account does not have staff access.';return}
+  admin=!!(await sb.rpc('is_admin')).data;
+  $('who').textContent=session.user.email+(admin?' (admin)':' (staff)');
+  show(true);load();
+}
+
+async function load(){
+  $('err').textContent='';$('cnt').textContent='Loading…';
+  const {data,error}=await sb.from('ds160_submissions').select('id,ref,created_at,applicant_name,passport_no,mobile,data').order('created_at',{ascending:false}).limit(1000);
+  if(error){$('err').textContent='Could not load forms: '+error.message;$('cnt').textContent='';return}
+  all=data;draw();
+}
+
+function draw(){
+  const q=$('q').value.trim().toLowerCase();
+  const list=all.filter(r=>!q||[r.applicant_name,r.passport_no,r.mobile,r.ref].join(' ').toLowerCase().includes(q));
+  $('cnt').textContent=`${list.length} form${list.length===1?'':'s'}${q?' found':' in the last 30 days'}. Forms are deleted automatically 30 days after they arrive.`;
+  $('rows').innerHTML=list.map(r=>{const exp=new Date(new Date(r.created_at).getTime()+30*864e5);return `<tr>
+    <td data-l="Received">${esc(dt(r.created_at))}</td><td data-l="Applicant"><b>${esc(r.applicant_name)}</b></td><td data-l="Passport">${esc(r.passport_no)}</td>
+    <td data-l="Mobile">${esc(r.mobile)}</td><td data-l="Ref">${esc(r.ref)}</td><td data-l="Auto-deletes">${esc(dd(exp))}</td>
+    <td class="act"><button class="btn sm" data-pdf="${esc(r.id)}">Download PDF</button>${admin?`<button class="btn ghost sm" data-del="${esc(r.id)}">Delete</button>`:''}</td></tr>`}).join('');
+}
+
+$('lf').onsubmit=async e=>{e.preventDefault();$('lm').textContent='';$('lb').disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+  $('lb').disabled=false;$('pw').value='';
+  if(error){$('lm').textContent='Sign in failed: '+error.message;return}
+  start();};
+$('out').onclick=async()=>{await sb.auth.signOut();all=[];$('rows').innerHTML='';$('who').textContent='';show(false)};
+$('rf').onclick=load;
+$('q').oninput=draw;
+let delAsk=null;
+$('rows').onclick=async e=>{
+  const p=e.target.closest('[data-pdf]'),d=e.target.closest('[data-del]');
+  if(p){const r=all.find(x=>x.id===p.dataset.pdf);if(!r)return;
+    if(!window.jspdf||!window.DS160){$('err').textContent='The PDF tool could not load. Check the internet connection.';return}
+    const {_when,_hash,...v}=r.data;const {blob,name}=DS160.pdfFor(v,r.ref,_when||dt(r.created_at),_hash||'');
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+  if(d){if(delAsk!==d.dataset.del){delAsk=d.dataset.del;d.textContent='Tap again to delete';setTimeout(()=>{if(delAsk===d.dataset.del){delAsk=null;d.textContent='Delete'}},4000);return}
+    delAsk=null;d.disabled=true;
+    const {error}=await sb.from('ds160_submissions').delete().eq('id',d.dataset.del);
+    if(error){$('err').textContent='Delete failed: '+error.message;d.disabled=false;return}
+    all=all.filter(x=>x.id!==d.dataset.del);draw()}
+};
+start();
+}
+</script>
+</body>
+</html>
