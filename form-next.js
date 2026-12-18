@@ -128,7 +128,7 @@ const S = [
   ['ra6','Farming responsibilities','ta',{r:1,if:RT(2)}],
   ['g','Retirement & income',null,{if:v=>!!v.frtt}],
   ['rt4','Date of retirement','d',{r:1,if:v=>!!v.frtt}],
-  ['rt5','Monthly pension / income (INR)','t',{r:1,hint:'write 0 if none',if:v=>!!v.frtt}],
+  ['rt5','Monthly pension or income after retirement (INR)','t',{r:1,hint:'write 0 if none',if:v=>!!v.frtt}],
   ['rt6','Other income sources','ta',{hint:'rent, interest, family support, etc.',if:v=>!!v.frtt}]]},
  {t:'Present situation', if:v=>has(v,OCC[6]), f:[
   ['nw1','Please explain your present situation','ta',{r:1,hint:'e.g. between jobs since 2025, preparing for exams'}],
