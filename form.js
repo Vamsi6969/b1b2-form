@@ -12,6 +12,10 @@ const SB_KEY = 'sb_publishable_yQpwwWRuWPJlaeJM4mN7eA_PutmE0F3'; // public key: 
    r:required  if:show only when  det:label for details box when Yes */
 const EDU = ['No formal schooling','10th / secondary school','Intermediate / 12th',"Bachelor's degree",'Post graduation'];
 const lvl = v => Math.max(0, EDU.indexOf(v.fedu));   // 0 none .. 4 post graduation
+const OCC = ['Employed (job)','Self-employed / business','Agriculture / farming','Student','Retired','Homemaker','Not working at present'];
+const PWT = ['Employment (job)','Self-employment / business','Agriculture / farming'];
+const RT = i => v => v.frtt===PWT[i];
+const PW = i => v => v.fprev==='Yes' && v.fpwt===PWT[i];
 const MARRIED = v => ['Married','Widowed','Divorced','Separated'].includes(v.f6);
 const S = [
  {t:'Personal information', f:[
@@ -84,21 +88,18 @@ const S = [
   [62,'College name','t',{r:1,if:v=>lvl(v)>=2}],[63,'Address of college','ta',{r:1,if:v=>lvl(v)>=2}],[64,'Full course name','t',{r:1,hint:'e.g. MPC, BiPC, CEC',if:v=>lvl(v)>=2}],[65,'Year of attending','t',{r:1,hint:'start - end',if:v=>lvl(v)>=2}],
   ['g','10th / secondary school',null,{if:v=>lvl(v)>=1}],
   [66,'School name','t',{r:1,if:v=>lvl(v)>=1}],[67,'School address','ta',{r:1,if:v=>lvl(v)>=1}],[68,'Year of attending','t',{r:1,hint:'start - end',if:v=>lvl(v)>=1}]]},
- {t:'Work & income', hint:'Tick everything that applies. Only those sections will be shown.', f:[
-  ['occ','What describes your work?','m',{r:1,o:['Presently employed','Previously employed','Self-employed / business','Agriculture','Student','Retired','Homemaker','Not working at present']}]]},
- {t:'Present employment', if:v=>has(v,'Presently employed'), f:[
+ {t:'Present work', f:[
+  ['occ','What is your present occupation?','r',{r:1,o:OCC}]]},
+ {t:'Present employment', if:v=>has(v,OCC[0]), f:[
   [69,"Present employer's name",'t',{r:1}],[70,"Employer's address",'ta',{r:1}],[71,"Employer's contact number",'tel',{r:1}],
   [72,'Employment start date','d',{r:1}],[73,'Designation','t',{r:1}],[74,'Job responsibilities','ta',{r:1}],[75,'Monthly income (INR)','t',{r:1}]]},
- {t:'Previous employment', if:v=>has(v,'Previously employed'), f:[
-  [76,"Employer's name",'t',{r:1}],[77,"Employer's address",'ta',{r:1}],[78,"Employer's contact number",'tel',{}],
-  [79,'Designation','t',{r:1}],[80,'Supervisor name','t',{}],[81,'Employment start & end date','t',{r:1,hint:'e.g. 06/2015 - 03/2019'}],[82,'Job responsibilities','ta',{}]]},
- {t:'Self-employment / business', if:v=>has(v,'Self-employed / business'), f:[
+ {t:'Self-employment / business', if:v=>has(v,OCC[1]), f:[
   [83,'Name of business','t',{r:1}],[84,'Business start date','d',{r:1,hint:'as per registration document'}],[85,'Type of business','t',{r:1}],
   [86,'Position in business','s',{r:1,o:['Proprietor','Partner','Director','Other']}],[87,'Business responsibilities','ta',{r:1}],[88,'Monthly income (INR)','t',{r:1}],[89,'Address of business','ta',{r:1}]]},
- {t:'Agricultural business', if:v=>has(v,'Agriculture'), f:[
+ {t:'Agricultural business', if:v=>has(v,OCC[2]), f:[
   [90,'Land ownership status','s',{r:1,o:['Own','Rent','Lease']}],[91,'Total land area (acres)','t',{r:1}],[92,'Agricultural land address','ta',{r:1}],
   [93,'Types of crops cultivated','t',{r:1}],[94,'Farming responsibilities','ta',{}],[95,'Monthly income (INR)','t',{r:1}]]},
- {t:'Present studies', if:v=>has(v,'Student'), f:[
+ {t:'Present studies', if:v=>has(v,OCC[3]), f:[
   ['st1','School / college / university name','t',{r:1}],
   ['st2','Address of school / college','ta',{r:1}],
   ['st3','Phone number of school / college','tel',{}],
@@ -106,16 +107,48 @@ const S = [
   ['st5','Course start date','d',{r:1}],
   ['st6','Expected completion date','d',{r:1}],
   ['st7','Who pays your education / living expenses?','t',{r:1,hint:'e.g. Father - Ravi Kumar'}]]},
- {t:'Retirement details', if:v=>has(v,'Retired'), f:[
-  ['rt1','Last employer / organization name','t',{r:1}],
-  ['rt2','Last employer address','ta',{r:1}],
-  ['rt3','Last designation','t',{r:1}],
-  ['rt4','Date of retirement','d',{r:1}],
-  ['rt5','Monthly pension / income (INR)','t',{r:1,hint:'write 0 if none'}],
-  ['rt6','Other income sources','ta',{hint:'rent, interest, family support, etc.'}]]},
- {t:'Present situation', if:v=>has(v,'Not working at present'), f:[
+ {t:'Retirement details', if:v=>has(v,OCC[4]), f:[
+  ['rtt','What did you retire from?','r',{r:1,o:PWT}],
+  ['g','Last employment details',null,{if:RT(0)}],
+  ['rt1','Last employer / organization name','t',{r:1,if:RT(0)}],
+  ['rt2','Last employer address','ta',{r:1,if:RT(0)}],
+  ['rt3','Last designation','t',{r:1,if:RT(0)}],
+  ['rt7','Employment start date','d',{r:1,if:RT(0)}],
+  ['rt8','Job responsibilities','ta',{r:1,if:RT(0)}],
+  ['g','Last business details',null,{if:RT(1)}],
+  ['rb1','Name of business','t',{r:1,if:RT(1)}],['rb2','Type of business','t',{r:1,if:RT(1)}],
+  ['rb3','Position in business','s',{r:1,o:['Proprietor','Partner','Director','Other'],if:RT(1)}],
+  ['rb4','Address of business','ta',{r:1,if:RT(1)}],
+  ['rb5','Business start date','d',{r:1,if:RT(1)}],
+  ['rb6','Business responsibilities','ta',{r:1,if:RT(1)}],
+  ['g','Last farming details',null,{if:RT(2)}],
+  ['ra1','Land ownership status','s',{r:1,o:['Own','Rent','Lease','Sold / given to family'],if:RT(2)}],['ra2','Total land area (acres)','t',{r:1,if:RT(2)}],
+  ['ra3','Agricultural land address','ta',{r:1,if:RT(2)}],['ra4','Types of crops cultivated','t',{if:RT(2)}],
+  ['ra5','Farming start date','d',{r:1,hint:'approximate date is fine',if:RT(2)}],
+  ['ra6','Farming responsibilities','ta',{r:1,if:RT(2)}],
+  ['g','Retirement & income',null,{if:v=>!!v.frtt}],
+  ['rt4','Date of retirement','d',{r:1,if:v=>!!v.frtt}],
+  ['rt5','Monthly pension or income after retirement (INR)','t',{r:1,hint:'write 0 if none',if:v=>!!v.frtt}],
+  ['rt6','Other income sources','ta',{hint:'rent, interest, family support, etc.',if:v=>!!v.frtt}]]},
+ {t:'Present situation', if:v=>has(v,OCC[6]), f:[
   ['nw1','Please explain your present situation','ta',{r:1,hint:'e.g. between jobs since 2025, preparing for exams'}],
   ['nw2','Who supports you financially?','t',{r:1}]]},
+ {t:'Previous work', if:v=>!!occOf(v)&&!has(v,OCC[4]), f:[
+  ['prev','Have you worked previously?','yn',{r:1}],
+  ['pwt','What was your previous work?','r',{r:1,o:PWT,if:v=>v.fprev==='Yes'}],
+  ['g','Previous employment details',null,{if:PW(0)}],
+  [76,"Employer's name",'t',{r:1,if:PW(0)}],[77,"Employer's address",'ta',{r:1,if:PW(0)}],[78,"Employer's contact number",'tel',{if:PW(0)}],
+  [79,'Designation','t',{r:1,if:PW(0)}],[80,'Supervisor name','t',{if:PW(0)}],[81,'Employment start & end date','t',{r:1,hint:'e.g. 06/2015 - 03/2019',if:PW(0)}],[82,'Job responsibilities','ta',{r:1,if:PW(0)}],
+  ['g','Previous self-employment / business details',null,{if:PW(1)}],
+  ['pb1','Name of business','t',{r:1,if:PW(1)}],['pb2','Type of business','t',{r:1,if:PW(1)}],
+  ['pb3','Position in business','s',{r:1,o:['Proprietor','Partner','Director','Other'],if:PW(1)}],
+  ['pb4','Address of business','ta',{r:1,if:PW(1)}],['pb5','Business start & end date','t',{r:1,hint:'e.g. 06/2015 - 03/2019',if:PW(1)}],
+  ['pb6','Business responsibilities','ta',{r:1,if:PW(1)}],
+  ['g','Previous agriculture details',null,{if:PW(2)}],
+  ['pa1','Land ownership status','s',{r:1,o:['Own','Rent','Lease'],if:PW(2)}],['pa2','Total land area (acres)','t',{r:1,if:PW(2)}],
+  ['pa3','Agricultural land address','ta',{r:1,if:PW(2)}],['pa4','Types of crops cultivated','t',{r:1,if:PW(2)}],
+  ['pa5','Farming start & end year','t',{r:1,hint:'e.g. 2010 - 2020',if:PW(2)}],
+  ['pa6','Farming responsibilities','ta',{r:1,if:PW(2)}]]},
  {t:'Additional information', f:[
   [96,'Languages known','t',{r:1,hint:'e.g. English, Telugu, Hindi'}],
   [97,'Countries visited in the last 5 years','ta',{hint:'write "None" if none'}]]},
@@ -135,9 +168,11 @@ const S = [
 ];
 
 /* ===== State ===== */
-const has=(v,o)=>(v.focc||[]).includes(o);
+const occOf=v=>Array.isArray(v.focc)?({'Presently employed':OCC[0],'Agriculture':OCC[2]}[v.focc[0]]||v.focc[0]):v.focc;
+const has=(v,o)=>occOf(v)===o;
 let V={}, step=0, reviewed=false;
 try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');V=s.V||{};step=s.step||0}catch(e){}
+if(Array.isArray(V.focc))V.focc=occOf(V);
 S.forEach(s=>s.f.forEach(f=>{if(f[3]?.def&&V['f'+f[0]]==null)V['f'+f[0]]=f[3].def}));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({V,step}))}catch(e){}};
 const vis=()=>S.filter(s=>!s.if||s.if(V));
@@ -156,6 +191,8 @@ function field(f){
   if(t==='yn'){
     h=`<div class="q">${lab}</div><div class="yn">${['Yes','No'].map(x=>`<label><input type="radio" name="${id}" value="${x}" ${v===x?'checked':''}> ${x}</label>`).join('')}</div>`;
     if(o.det&&v==='Yes')h+=`<textarea id="${id}d" data-k="${id}d" placeholder="${esc(o.det)}">${esc(V[id+'d']||'')}</textarea>`;
+  }else if(t==='r'){
+    h=`<div class="q">${lab}</div><div class="checks">${o.o.map(x=>`<label><input type="radio" name="${id}" value="${esc(x)}" ${v===x?'checked':''}> ${esc(x)}</label>`).join('')}</div>`;
   }else if(t==='m'){
     h=`<div class="q">${lab}</div><div class="checks">${o.o.map(x=>`<label><input type="checkbox" name="${id}" value="${esc(x)}" ${(V[id]||[]).includes(x)?'checked':''}> ${esc(x)}</label>`).join('')}</div>`;
   }else if(t==='s'){
@@ -173,6 +210,7 @@ function field(f){
 function fmt(f){
   const [n,,t]=f, id='f'+n; let v=V[id];
   if(t==='m')return (v||[]).join(', ');
+  if(t==='r'&&Array.isArray(v))return v.join(', ');
   if(t==='d'&&v){const [y,m,d]=v.split('-');return `${d}/${m}/${y}`}
   if(t==='yn'&&v==='Yes'&&V[id+'d'])return `Yes - ${V[id+'d']}`;
   return v||'';
